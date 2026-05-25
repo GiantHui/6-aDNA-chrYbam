@@ -1,0 +1,72 @@
+# =====================================================================
+# 6-aDNA-Ybam - ancient DNA Y BAM pipeline configuration
+# Paths may be absolute or relative to project.base_dir.
+# =====================================================================
+
+project:
+  base_dir: "."                    # Pipeline root directory; "." means this pipeline directory
+  data_source: "HRA012476"         # Dataset or accession name used in reports
+  reference_tsv: "/mnt/d/Y-tp项目/0-数据整理/9-全球合并.tsv"  # Template metadata table
+  raw_info_tsv: "data/info/raw_info.tsv"  # Required for new projects: article table with archaeology/date/mt/Y metadata
+  supplementary_data1_xlsx: "work/metadata_lookup/MOESM3.xlsx"  # Required for new projects: sequencing table used to map HRR runs to article IDs
+
+# --------------------------------------------------------------------- #
+# Directory layout
+# --------------------------------------------------------------------- #
+paths:
+  raw_dir: "data/raw"              # Input HRR sample directories
+  md5_file: "data/md5sum.txt"      # Download md5 manifest
+  chrY_dir: "output/chrY"          # Final chrY BAM output directory
+  meta_dir: "output/meta"          # Metadata output directory
+  report_dir: "output/report"      # QC and md5 report directory
+  pathphynder_dir: "output/pathphynder"  # pathPhynder tree-placement output directory
+  pathphynder_final_tree_dir: "output/pathphynder/final_tree"  # Combined final tree for all ancient samples
+  work_dir: "work"                 # Runtime working directory
+  source_index_dir: "work/source_index"  # Source BAM index directory
+  pathphynder_work_dir: "work/pathphynder"  # pathPhynder working files
+  log_dir: "log"                   # Resume and per-sample logs
+
+# --------------------------------------------------------------------- #
+# pathPhynder inputs: modern tree/VCF and Y-SNP annotations
+# --------------------------------------------------------------------- #
+pathphynder:
+  tree_file: "data/Nanjing_1439.raxml.bestTree"  # Modern Y tree in Newick format
+  prepared_tree_file: "work/pathphynder/Nanjing_1439.tree_labels.bestTree"  # Tree copy used by pathPhynder
+  tree_label_transform: "none"       # Tip-label transform: none or strip_last_underscore
+  source_tree_vcf: "data/Nanjing_1439.indel.lowq.het.mis0.05.mM2.vcf"  # Original VCF before sample renaming
+  tree_vcf: "data/Nanjing_1439.indel.lowq.het.mis0.05.mM2.tree_labels.vcf"  # VCF renamed to exact tree tip IDs
+  branches_file: "output/pathphynder/tree_data/Nanjing_1439.branches.snp"  # phynder branch SNP output
+  tree_prefix: "output/pathphynder/tree_data/Nanjing_1439"  # pathPhynder prepare output prefix
+  haplogroups: "/home/liuyunhui/miniconda3/envs/pathPhynder/lib/R/library/pathphynder/data/210513.snps_isogg_curated.txt"  # ISOGG SNP list
+  reference: "/home/liuyunhui/miniconda3/envs/pathPhynder/lib/R/library/pathphynder/data/reference_sequences/hs37d5_Y.fa"  # Y reference matching BAM coordinates
+  filtering_mode: "default"        # Pileup filtering mode: default, no-filter, or transversions
+
+# --------------------------------------------------------------------- #
+# Tool paths
+# --------------------------------------------------------------------- #
+tools:
+  conda_bin: "/home/liuyunhui/miniconda3/bin/conda"  # conda executable
+  pathphynder_env: "pathPhynder"     # conda environment containing pathPhynder and phynder
+  python_bin: "/usr/bin/python3"    # Python interpreter
+  samtools_bin: "/usr/bin/samtools" # samtools executable
+  bamutil_bin: "envs/bamutil/bin/bam"  # bamUtil executable
+  flock_bin: "/usr/bin/flock"       # flock executable
+  parallel_bin: "/home/liuyunhui/miniconda3/bin/parallel"  # GNU parallel executable
+
+# --------------------------------------------------------------------- #
+# Runtime parameters
+# --------------------------------------------------------------------- #
+runtime:
+  threads: 2                        # Threads per samtools job
+  extract_jobs: 4                   # Concurrent sample extraction jobs
+  md5_jobs: 4                       # Concurrent md5 jobs
+  pathphynder_jobs: 2               # Concurrent pathPhynder BAM placement jobs
+  trim_bases: 10                    # Bases to trim on each read end for aDNA damage mitigation
+  y_chrom_candidates: "Y,chrY"      # Candidate Y chromosome names
+  run_md5: false                    # Whether to run md5 verification before extraction
+  run_pathphynder: false            # Whether main pipeline also runs pathPhynder placement
+  update_meta_from_raw_info: true   # Whether to enrich output/meta/info.tsv from project.raw_info_tsv
+  pathphynder_prepare: true         # Whether to rebuild branches.snp and prepare tree files
+  pathphynder_max_tolerance: 100    # pathPhynder maximumTolerance; this is not a thread count
+  pathphynder_base_quality: 20      # Minimum base quality for pileup
+  pathphynder_mismatch_threshold: 0.7  # Allele proportion threshold for accepting pileup variants
